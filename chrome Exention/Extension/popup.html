@@ -39,6 +39,21 @@
         </div>
 
         <div class="field">
+          <span class="label">Auth / URL Risk</span>
+          <span id="authUrlRisk" class="value muted">-</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Decision Path</span>
+          <span id="decisionPath" class="value muted">-</span>
+        </div>
+
+        <div class="field" id="attackIntentRow" style="display: none;">
+          <span class="label">Attack Intent</span>
+          <span id="attackIntent" class="value status-danger">-</span>
+        </div>
+
+        <div class="field">
           <span class="label">Final Verdict</span>
           <span id="prediction" class="value">-</span>
         </div>
@@ -46,6 +61,14 @@
         <div class="field">
           <span class="label">Confidence</span>
           <span id="confidence" class="value">-</span>
+        </div>
+
+        <div id="explanationsContainer" style="display: none; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border);">
+          <span class="label" style="display:block; margin-bottom: 8px;">Explainability (XAI)</span>
+          <div id="explanationSummary" style="font-size: 11px; color: #e2e8f0; margin-bottom: 8px; line-height: 1.4;"></div>
+          <div id="criticalIndicators" style="font-size: 11px; margin-bottom: 8px;"></div>
+          <div id="headerExplanations" style="font-size: 11px; margin-bottom: 8px;"></div>
+          <div id="bodyExplanations" style="font-size: 11px;"></div>
         </div>
 
         <div class="field">

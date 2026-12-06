@@ -21,11 +21,12 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_M
   }
 }
 
-async function classifyPage(text, url, headers, forceBodyCheck) {
+async function classifyPage(text, url, headers, forceBodyCheck, extractedUrls) {
   const payload = { 
     body_text: text,
     raw_header: headers || '',
-    predict_body_if_phishing: !!forceBodyCheck 
+    predict_body_if_phishing: !!forceBodyCheck,
+    extracted_urls: Array.isArray(extractedUrls) ? extractedUrls : [],
   };
 
   const response = await fetchWithTimeout(API_URL, {
@@ -50,8 +51,20 @@ async function classifyPage(text, url, headers, forceBodyCheck) {
     predicted_label: data.predicted_label || null,
     predicted_class: data.predicted_class ?? null,
     confidence: typeof data.confidence === 'number' ? data.confidence : null,
+    decision_path: data.decision_path || null,
     header_spam_probability: typeof data.header_spam_probability === 'number' ? data.header_spam_probability : null,
+    header_confidence: typeof data.header_confidence === 'number' ? data.header_confidence : null,
     body_prediction: data.body_prediction || null,
+    body_is_phishing: data.body_is_phishing ?? null,
+    risk_breakdown: data.risk_breakdown || null,
+    auth_details: data.auth_details || null,
+    critical_indicators: data.critical_indicators || { auth: [], url: [] },
+    attack_intent: data.attack_intent || null,
+    enterprise_impact: data.enterprise_impact || null,
+    severity: data.severity || null,
+    explanation_summary: data.explanation_summary || '',
+    header_explanations: data.header_explanations || [],
+    body_explanations: data.body_explanations || [],
     raw: data,
     url,
   };
@@ -59,7 +72,7 @@ async function classifyPage(text, url, headers, forceBodyCheck) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'ANALYZE_PAGE') {
-    classifyPage(message.text, message.url, message.headers, message.forceBodyCheck)
+    classifyPage(message.text, message.url, message.headers, message.forceBodyCheck, message.extractedUrls)
       .then((result) => sendResponse({ ok: true, result }))
       .catch((error) => {
         sendResponse({

@@ -209,3 +209,27 @@ textarea::-webkit-scrollbar-thumb:hover {
   transform: translateY(1px);
   box-shadow: 0 2px 10px rgba(79, 156, 255, 0.3);
 }
+
+.xai-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  background: rgba(255,255,255,0.05);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.xai-feature {
+  color: #e2e8f0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xai-impact {
+  font-weight: 600;
+}
+
+.impact-pos { color: var(--danger); }
+.impact-neg { color: var(--success); }

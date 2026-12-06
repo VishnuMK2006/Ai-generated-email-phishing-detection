@@ -22,7 +22,26 @@
     return normalizeText(cloned.innerText || '');
   }
 
-  function extractGmailMessageText() {
+  function extractLinksFromElement(element) {
+    if (!element) return [];
+    const seen = new Set();
+    const links = [];
+
+    element.querySelectorAll('a[href]').forEach((anchor) => {
+      if (links.length >= 50) return;
+      const href = (anchor.getAttribute('href') || '').trim();
+      if (!/^https?:\/\//i.test(href) || seen.has(href)) return;
+      seen.add(href);
+      links.push({
+        href,
+        text: normalizeText(anchor.innerText || ''),
+      });
+    });
+
+    return links;
+  }
+
+  function findBestGmailContainer() {
     const selectors = [
       '.ii.gt',
       '.a3s.aiL',
@@ -32,6 +51,7 @@
       '.msg',
     ];
 
+    let bestElement = null;
     let bestText = '';
     let bestLength = 0;
 
@@ -40,34 +60,45 @@
         const text = getTextFromElement(element);
 
         if (text.length > bestLength) {
+          bestElement = element;
           bestText = text;
           bestLength = text.length;
         }
       });
     });
 
-    return bestText;
+    return { element: bestElement, text: bestText };
   }
 
-  function extractVisibleText() {
-    const body = document.body;
-    if (!body) return '';
+  function extractGmailMessageText() {
+    return findBestGmailContainer().text;
+  }
 
-    const gmailText = extractGmailMessageText();
-    if (gmailText.length >= 50) {
-      return gmailText.length > MAX_TEXT_LENGTH
-        ? gmailText.slice(0, MAX_TEXT_LENGTH)
-        : gmailText;
+  function extractVisibleData() {
+    const body = document.body;
+    if (!body) return { text: '', links: [] };
+
+    const gmail = findBestGmailContainer();
+    if (gmail.text.length >= 50) {
+      return {
+        text: gmail.text.length > MAX_TEXT_LENGTH
+          ? gmail.text.slice(0, MAX_TEXT_LENGTH)
+          : gmail.text,
+        links: extractLinksFromElement(gmail.element),
+      };
     }
 
     const text = body.innerText || '';
     const normalized = normalizeText(text);
 
-    if (!normalized) return '';
+    if (!normalized) return { text: '', links: [] };
 
-    return normalized.length > MAX_TEXT_LENGTH
-      ? normalized.slice(0, MAX_TEXT_LENGTH)
-      : normalized;
+    return {
+      text: normalized.length > MAX_TEXT_LENGTH
+        ? normalized.slice(0, MAX_TEXT_LENGTH)
+        : normalized,
+      links: extractLinksFromElement(body),
+    };
   }
 
   async function fetchRawEmailHeaders() {
@@ -105,9 +136,11 @@
     if (message?.type === 'GET_VISIBLE_TEXT') {
       (async () => {
         const rawHeaders = await fetchRawEmailHeaders();
+        const visibleData = extractVisibleData();
         sendResponse({
           ok: true,
-          text: extractVisibleText(),
+          text: visibleData.text,
+          extracted_urls: visibleData.links,
           url: window.location.href,
           headers: rawHeaders
         });
